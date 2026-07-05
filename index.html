@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0e1220">
+  <meta name="description" content="WakeUp! — a privacy-first mission alarm clock. All data stays on your device.">
+  <title>WakeUp! — Mission Alarm Clock</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===== Main header ===== -->
+    <header id="main-header">
+      <h1 id="header-title">Alarms</h1>
+      <div class="header-actions">
+        <button id="btn-quick-alarm" class="icon-btn" title="Quick alarm">⚡</button>
+        <button id="btn-add-alarm" class="icon-btn primary" title="Add alarm">＋</button>
+      </div>
+    </header>
+
+    <!-- ===== Tab panels ===== -->
+    <main id="panels">
+
+      <!-- Alarms tab -->
+      <section id="panel-alarms" class="panel active">
+        <div id="next-alarm-banner" class="hidden"></div>
+        <ul id="alarm-list"></ul>
+        <div id="alarm-empty" class="empty-state hidden">
+          <div class="empty-icon">⏰</div>
+          <p>No alarms yet.</p>
+          <p class="muted">Tap ＋ to add one. Missions make sure you actually get up.</p>
+        </div>
+      </section>
+
+      <!-- Sleep tab -->
+      <section id="panel-sleep" class="panel">
+        <h2>Sleep sounds</h2>
+        <div id="sleep-sounds-grid"></div>
+        <div class="card" id="sleep-timer-card">
+          <label for="sleep-timer-select">Stop after</label>
+          <select id="sleep-timer-select">
+            <option value="0">Never</option>
+            <option value="15">15 min</option>
+            <option value="30" selected>30 min</option>
+            <option value="60">1 hour</option>
+            <option value="120">2 hours</option>
+          </select>
+        </div>
+        <h2>Bedtime reminder</h2>
+        <div class="card" id="bedtime-card">
+          <div class="row">
+            <label for="bedtime-enabled">Remind me to go to bed</label>
+            <input type="checkbox" id="bedtime-enabled" class="switch">
+          </div>
+          <div class="row">
+            <label for="bedtime-time">Bedtime</label>
+            <input type="time" id="bedtime-time" value="22:30">
+          </div>
+        </div>
+      </section>
+
+      <!-- Briefing tab -->
+      <section id="panel-briefing" class="panel">
+        <div id="briefing-container"></div>
+      </section>
+
+      <!-- History tab -->
+      <section id="panel-history" class="panel">
+        <h2>Wake-up history</h2>
+        <div id="history-stats" class="card"></div>
+        <ul id="history-list"></ul>
+      </section>
+
+      <!-- Settings tab -->
+      <section id="panel-settings" class="panel">
+        <h2>Settings</h2>
+        <div class="card">
+          <div class="row">
+            <label>Notifications</label>
+            <button id="btn-notif-perm" class="small-btn">Enable</button>
+          </div>
+          <div class="row">
+            <label for="setting-24h">24-hour clock</label>
+            <input type="checkbox" id="setting-24h" class="switch" checked>
+          </div>
+          <div class="row">
+            <label for="setting-prevent-close">Ring guard (block leaving while ringing)</label>
+            <input type="checkbox" id="setting-prevent-close" class="switch" checked>
+          </div>
+        </div>
+        <h2>Backup</h2>
+        <div class="card">
+          <p class="muted">Your data never leaves this device. Export a JSON backup file, import it anywhere.</p>
+          <div class="row">
+            <button id="btn-export" class="small-btn">Export backup</button>
+            <button id="btn-import" class="small-btn">Import backup</button>
+            <input type="file" id="import-file" accept="application/json" class="hidden">
+          </div>
+        </div>
+        <h2>About</h2>
+        <div class="card">
+          <p><strong>WakeUp!</strong> — a privacy-first mission alarm clock.</p>
+          <p class="muted">No accounts. No analytics. No tracking. Everything is stored locally in your browser.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== Bottom tab bar ===== -->
+    <nav id="tabbar">
+      <button class="tab active" data-tab="alarms" data-title="Alarms">⏰<span>Alarm</span></button>
+      <button class="tab" data-tab="sleep" data-title="Sleep">🌙<span>Sleep</span></button>
+      <button class="tab" data-tab="briefing" data-title="Morning Briefing">☀️<span>Briefing</span></button>
+      <button class="tab" data-tab="history" data-title="History">📊<span>History</span></button>
+      <button class="tab" data-tab="settings" data-title="Settings">⚙️<span>Settings</span></button>
+    </nav>
+
+    <!-- ===== Alarm editor sheet ===== -->
+    <div id="editor-overlay" class="overlay hidden">
+      <div id="editor-sheet" class="sheet">
+        <header class="sheet-header">
+          <button id="editor-cancel" class="text-btn">Cancel</button>
+          <h2 id="editor-title">Add alarm</h2>
+          <button id="editor-save" class="text-btn primary">Save</button>
+        </header>
+        <div class="sheet-body">
+          <input type="time" id="editor-time" value="07:00" class="big-time">
+          <div class="card">
+            <div class="row">
+              <label for="editor-label">Label</label>
+              <input type="text" id="editor-label" placeholder="Alarm" maxlength="40">
+            </div>
+            <div class="row">
+              <label>Repeat</label>
+              <div id="editor-days" class="day-picker">
+                <button data-day="1">M</button><button data-day="2">T</button>
+                <button data-day="3">W</button><button data-day="4">T</button>
+                <button data-day="5">F</button><button data-day="6">S</button>
+                <button data-day="0">S</button>
+              </div>
+            </div>
+          </div>
+          <h3>Mission</h3>
+          <div class="card">
+            <div id="editor-missions" class="mission-picker"></div>
+            <div class="row">
+              <label for="editor-difficulty">Difficulty</label>
+              <select id="editor-difficulty">
+                <option value="1">Easy</option>
+                <option value="2" selected>Normal</option>
+                <option value="3">Hard</option>
+              </select>
+            </div>
+            <div class="row">
+              <label for="editor-rounds">Rounds</label>
+              <select id="editor-rounds">
+                <option value="1" selected>1</option><option value="2">2</option>
+                <option value="3">3</option><option value="5">5</option>
+              </select>
+            </div>
+            <div class="row">
+              <button id="editor-mission-preview" class="small-btn">Preview mission</button>
+            </div>
+          </div>
+          <h3>Sound</h3>
+          <div class="card">
+            <div class="row">
+              <label for="editor-sound">Sound</label>
+              <select id="editor-sound"></select>
+            </div>
+            <div class="row">
+              <label for="editor-volume">Volume</label>
+              <input type="range" id="editor-volume" min="0.1" max="1" step="0.1" value="0.8">
+            </div>
+            <div class="row">
+              <label for="editor-gradual">Gradually increase volume</label>
+              <input type="checkbox" id="editor-gradual" class="switch" checked>
+            </div>
+            <div class="row">
+              <label for="editor-vibrate">Vibration</label>
+              <input type="checkbox" id="editor-vibrate" class="switch" checked>
+            </div>
+            <div class="row">
+              <button id="editor-sound-preview" class="small-btn">Preview sound</button>
+            </div>
+          </div>
+          <h3>Snooze</h3>
+          <div class="card">
+            <div class="row">
+              <label for="editor-snooze-enabled">Allow snooze</label>
+              <input type="checkbox" id="editor-snooze-enabled" class="switch" checked>
+            </div>
+            <div class="row">
+              <label for="editor-snooze-interval">Interval</label>
+              <select id="editor-snooze-interval">
+                <option value="1">1 min</option><option value="3">3 min</option>
+                <option value="5" selected>5 min</option><option value="10">10 min</option>
+              </select>
+            </div>
+            <div class="row">
+              <label for="editor-snooze-max">Max snoozes</label>
+              <select id="editor-snooze-max">
+                <option value="1">1</option><option value="3" selected>3</option>
+                <option value="5">5</option><option value="99">Unlimited</option>
+              </select>
+            </div>
+          </div>
+          <h3>Wake-Up Check</h3>
+          <div class="card">
+            <div class="row">
+              <label for="editor-wuc-enabled">Check I'm still awake after dismissing</label>
+              <input type="checkbox" id="editor-wuc-enabled" class="switch">
+            </div>
+            <div class="row">
+              <label for="editor-wuc-delay">Check after</label>
+              <select id="editor-wuc-delay">
+                <option value="1">1 min</option><option value="3">3 min</option>
+                <option value="5" selected>5 min</option><option value="10">10 min</option>
+              </select>
+            </div>
+          </div>
+          <button id="editor-delete" class="danger-btn hidden">Delete alarm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Quick alarm sheet ===== -->
+    <div id="quick-overlay" class="overlay hidden">
+      <div class="sheet small-sheet">
+        <header class="sheet-header">
+          <button id="quick-cancel" class="text-btn">Cancel</button>
+          <h2>Quick alarm</h2>
+          <span></span>
+        </header>
+        <div class="sheet-body">
+          <div id="quick-presets" class="quick-grid">
+            <button data-min="1">1 min</button><button data-min="5">5 min</button>
+            <button data-min="10">10 min</button><button data-min="15">15 min</button>
+            <button data-min="20">20 min</button><button data-min="30">30 min</button>
+            <button data-min="45">45 min</button><button data-min="60">1 hour</button>
+            <button data-min="90">90 min</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Ring screen ===== -->
+    <div id="ring-screen" class="fullscreen hidden">
+      <div id="ring-clock"></div>
+      <div id="ring-label"></div>
+      <div id="ring-mission-container"></div>
+      <div id="ring-actions">
+        <button id="btn-snooze" class="ring-btn snooze">Snooze</button>
+        <button id="btn-dismiss" class="ring-btn dismiss">Dismiss</button>
+      </div>
+      <p id="ring-hint" class="muted"></p>
+    </div>
+
+    <!-- ===== Wake-up check screen ===== -->
+    <div id="wuc-screen" class="fullscreen hidden">
+      <h2>Wake-Up Check</h2>
+      <p>Still awake? Prove it or the alarm rings again.</p>
+      <div id="wuc-countdown"></div>
+      <button id="btn-wuc-confirm" class="ring-btn dismiss">I'm awake!</button>
+    </div>
+
+    <!-- ===== Mission preview overlay ===== -->
+    <div id="preview-overlay" class="overlay hidden">
+      <div class="sheet">
+        <header class="sheet-header">
+          <button id="preview-close" class="text-btn">Close</button>
+          <h2>Mission preview</h2>
+          <span></span>
+        </header>
+        <div class="sheet-body" id="preview-container"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/sounds.js"></script>
+  <script src="js/missions.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/briefing.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

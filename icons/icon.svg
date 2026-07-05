@@ -1,0 +1,35 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Rounded square background -->
+  <rect width="512" height="512" rx="80" fill="#0e1220"/>
+
+  <!-- Alarm clock glyph in coral -->
+  <g transform="translate(256, 256)">
+    <!-- Clock face circle -->
+    <circle cx="0" cy="20" r="90" fill="none" stroke="#ff4b5c" stroke-width="10"/>
+
+    <!-- Clock center dot -->
+    <circle cx="0" cy="20" r="8" fill="#ff4b5c"/>
+
+    <!-- Hour hand (pointing to 7) -->
+    <line x1="0" y1="20" x2="-35" y2="70" stroke="#ff4b5c" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- Minute hand (pointing to 12) -->
+    <line x1="0" y1="20" x2="0" y2="-60" stroke="#ff4b5c" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- Left bell -->
+    <g transform="translate(-85, -65)">
+      <!-- Bell shape -->
+      <path d="M -15 0 Q -25 -10 -25 -20 Q -25 -30 -15 -35 Q -5 -30 -5 -20 Q -5 -10 -15 0" fill="#ff4b5c"/>
+      <!-- Bell clapper -->
+      <rect x="-18" y="-5" width="6" height="10" fill="#ff4b5c"/>
+    </g>
+
+    <!-- Right bell -->
+    <g transform="translate(85, -65)">
+      <!-- Bell shape -->
+      <path d="M 15 0 Q 25 -10 25 -20 Q 25 -30 15 -35 Q 5 -30 5 -20 Q 5 -10 15 0" fill="#ff4b5c"/>
+      <!-- Bell clapper -->
+      <rect x="12" y="-5" width="6" height="10" fill="#ff4b5c"/>
+    </g>
+  </g>
+</svg>
