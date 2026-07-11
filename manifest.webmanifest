@@ -7,7 +7,7 @@
   "background_color": "#0e1220",
   "theme_color": "#0e1220",
   "orientation": "portrait-primary",
-  "scope": "/",
+  "scope": ".",
   "icons": [
     {
       "src": "icons/icon.svg",
@@ -28,7 +28,9 @@
       "purpose": "any"
     }
   ],
-  "categories": ["productivity"],
+  "categories": [
+    "productivity"
+  ],
   "screenshots": [
     {
       "src": "icons/icon-192.png",
